@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2011-2021 The Linux Foundation. All rights reserved.
- * Copyright (c) 2021 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) 2021-2022 Qualcomm Innovation Center, Inc. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -411,14 +411,13 @@ enum cdp_peer_type {
 /**
  * struct cdp_peer_setup_info: MLO connection info for cdp_peer_setup()
  * @mld_peer_mac: mld peer mac address pointer
- * @is_assoc_link: set true for first MLO link peer association
- * @is_primary_link: for MCC, the first link will always be primary link,
- *		     for WIN,  other link might be primary link.
+ * @is_first_link: set true for first MLO link peer
+ * @is_primary_link: set true for MLO primary link peer
  * @primary_umac_id: primary umac_id
  */
 struct cdp_peer_setup_info {
 	uint8_t *mld_peer_mac;
-	uint8_t is_assoc_link:1,
+	uint8_t is_first_link:1,
 		is_primary_link:1;
 	uint8_t primary_umac_id;
 };
@@ -998,6 +997,12 @@ typedef void (*ol_txrx_pktdump_cb)(ol_txrx_soc_handle soc,
 				   uint8_t type);
 
 /**
+ * ol_txrx_get_tsf_time - callback to get tsf time
+ */
+typedef QDF_STATUS(*ol_txrx_get_tsf_time)(void *osif_dev, uint64_t input_time,
+					  uint64_t *tsf_time);
+
+/**
  * ol_txrx_ops - (pointers to) the functions used for tx and rx
  * data xfer
  *
@@ -1084,6 +1089,7 @@ struct ol_txrx_ops {
 	ol_txrx_mcast_me_fp          me_convert;
 
 	ol_txrx_get_key_fp  get_key;
+	ol_txrx_get_tsf_time get_tsf_time;
 };
 
 /**

@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2017-2021 The Linux Foundation. All rights reserved.
- * Copyright (c) 2021 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) 2021-2022 Qualcomm Innovation Center, Inc. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -101,6 +101,11 @@
 #endif /* WLAN_MGMT_RX_REO_SUPPORT */
 
 #include "wmi_unified_api.h"
+#include <target_if_twt.h>
+
+#ifdef WLAN_FEATURE_11BE_MLO
+#include <target_if_mlo_mgr.h>
+#endif
 
 static struct target_if_ctx *g_target_if_ctx;
 
@@ -498,6 +503,33 @@ void target_if_mgmt_txrx_register_tx_ops(struct wlan_lmac_if_tx_ops *tx_ops)
 }
 #endif /* WLAN_MGMT_RX_REO_SUPPORT */
 
+#ifdef WLAN_FEATURE_11BE_MLO
+static QDF_STATUS
+target_if_mlo_tx_ops_register(struct wlan_lmac_if_tx_ops *tx_ops)
+{
+	return target_if_mlo_register_tx_ops(tx_ops);
+}
+#else
+static QDF_STATUS
+target_if_mlo_tx_ops_register(struct wlan_lmac_if_tx_ops *tx_ops)
+{
+	return QDF_STATUS_SUCCESS;
+}
+#endif
+
+#if defined(WLAN_SUPPORT_TWT) && defined(WLAN_TWT_CONV_SUPPORTED)
+static
+void target_if_twt_tx_ops_register(struct wlan_lmac_if_tx_ops *tx_ops)
+{
+	target_if_twt_register_tx_ops(tx_ops);
+}
+#else
+static
+void target_if_twt_tx_ops_register(struct wlan_lmac_if_tx_ops *tx_ops)
+{
+}
+#endif /* WLAN_SUPPORT_TWT && WLAN_TWT_CONV_SUPPORTED */
+
 static
 QDF_STATUS target_if_register_umac_tx_ops(struct wlan_lmac_if_tx_ops *tx_ops)
 {
@@ -547,6 +579,10 @@ QDF_STATUS target_if_register_umac_tx_ops(struct wlan_lmac_if_tx_ops *tx_ops)
 	target_if_gpio_tx_ops_register(tx_ops);
 
 	target_if_mgmt_txrx_register_tx_ops(tx_ops);
+
+	target_if_mlo_tx_ops_register(tx_ops);
+
+	target_if_twt_tx_ops_register(tx_ops);
 
 	/* Converged UMAC components to register their TX-ops here */
 	return QDF_STATUS_SUCCESS;
