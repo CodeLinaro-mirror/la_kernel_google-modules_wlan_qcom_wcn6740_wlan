@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2018-2021 The Linux Foundation. All rights reserved.
- * Copyright (c) 2021 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) 2021-2022 Qualcomm Innovation Center, Inc. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -413,13 +413,17 @@
 #define WLAN_CFG_PKTLOG_MIN_BUFFER_SIZE 1
 #define WLAN_CFG_PKTLOG_MAX_BUFFER_SIZE 10
 
-#ifdef QCA_WIFI_KIWI
+#ifdef IPA_OFFLOAD
 #define WLAN_CFG_NUM_REO_RINGS_MAP 0x7
 #else
 #define WLAN_CFG_NUM_REO_RINGS_MAP 0xF
 #endif
 #define WLAN_CFG_NUM_REO_RINGS_MAP_MIN 0x1
+#if defined(CONFIG_BERYLLIUM)
+#define WLAN_CFG_NUM_REO_RINGS_MAP_MAX 0xFF
+#else
 #define WLAN_CFG_NUM_REO_RINGS_MAP_MAX 0xF
+#endif
 
 #define WLAN_CFG_RADIO_0_DEFAULT_REO 0x1
 #define WLAN_CFG_RADIO_1_DEFAULT_REO 0x2
@@ -446,7 +450,11 @@
 #define WLAN_CFG_MLO_RX_RING_MAP_MAX 0xFF
 #endif
 
-/* DP INI Declerations */
+#define CFG_DP_MPDU_RETRY_THRESHOLD_MIN 0
+#define CFG_DP_MPDU_RETRY_THRESHOLD_MAX 255
+#define CFG_DP_MPDU_RETRY_THRESHOLD 0
+
+/* DP INI Declarations */
 #define CFG_DP_HTT_PACKET_TYPE \
 		CFG_INI_UINT("dp_htt_packet_type", \
 		WLAN_CFG_HTT_PKT_TYPE_MIN, \
@@ -714,7 +722,8 @@
 #define WLAN_CFG_GRO_ENABLE_MAX 3
 #define WLAN_CFG_GRO_ENABLE_DEFAULT 0
 #define DP_GRO_ENABLE_BIT_SET     BIT(0)
-#define DP_FORCE_USE_GRO_BIT_SET  BIT(1)
+#define DP_TC_BASED_DYNAMIC_GRO   BIT(1)
+
 /*
  * <ini>
  * CFG_DP_GRO - Enable the GRO feature standalonely
@@ -724,9 +733,9 @@
  *
  * This ini entry is used to enable/disable GRO feature standalonely.
  * Value 0: Disable GRO feature
- * Value 1: Enable Dynamic GRO feature, TC rule can control GRO
- *          behavior of STA mode
- * Value 3: Enable GRO feature forcibly
+ * Value 1: Enable GRO feature always
+ * Value 3: Enable GRO dynamic feature where TC rule can control GRO
+ *          behavior
  *
  * Usage: External
  *
@@ -738,6 +747,17 @@
 		WLAN_CFG_GRO_ENABLE_MAX, \
 		WLAN_CFG_GRO_ENABLE_DEFAULT, \
 		CFG_VALUE_OR_DEFAULT, "DP GRO Enable")
+
+#define WLAN_CFG_TC_INGRESS_PRIO_MIN 0
+#define WLAN_CFG_TC_INGRESS_PRIO_MAX 0xFFFF
+#define WLAN_CFG_TC_INGRESS_PRIO_DEFAULT 0
+
+#define CFG_DP_TC_INGRESS_PRIO \
+		CFG_INI_UINT("tc_ingress_prio", \
+		WLAN_CFG_TC_INGRESS_PRIO_MIN, \
+		WLAN_CFG_TC_INGRESS_PRIO_MAX, \
+		WLAN_CFG_TC_INGRESS_PRIO_DEFAULT, \
+		CFG_VALUE_OR_DEFAULT, "DP tc ingress prio")
 
 #define CFG_DP_OL_TX_CSUM \
 	CFG_INI_BOOL("dp_offload_tx_csum_support", false, \
@@ -1009,8 +1029,9 @@
 			false, "Disable intrs BSS Rx packets")
 
 #define CFG_DP_ENABLE_DATA_STALL_DETECTION \
-		CFG_INI_BOOL("gEnableDataStallDetection", \
-		true, "Enable/Disable Data stall detection")
+		CFG_INI_UINT("gEnableDataStallDetection", \
+		0, 0xFFFFFFFF, 0x1, \
+		CFG_VALUE_OR_DEFAULT, "Enable/Disable Data stall detection")
 
 #define CFG_DP_RX_SW_DESC_WEIGHT \
 		CFG_INI_UINT("dp_rx_sw_desc_weight", \
@@ -1461,6 +1482,48 @@
 #define CFG_DP_MLO_CONFIG
 #endif
 
+/*
+ * <ini>
+ * dp_mpdu_retry_threshold_1 - threshold to increment mpdu success with retries
+ * @Min: 0
+ * @Max: 255
+ * @Default: 0
+ *
+ * This ini entry is used to set first threshold to increment the value of
+ * mpdu_success_with_retries
+ *
+ * Usage: Internal
+ *
+ * </ini>
+ */
+#define CFG_DP_MPDU_RETRY_THRESHOLD_1 \
+		CFG_INI_UINT("dp_mpdu_retry_threshold_1", \
+		CFG_DP_MPDU_RETRY_THRESHOLD_MIN, \
+		CFG_DP_MPDU_RETRY_THRESHOLD_MAX, \
+		CFG_DP_MPDU_RETRY_THRESHOLD, \
+		CFG_VALUE_OR_DEFAULT, "DP mpdu retry threshold 1")
+
+/*
+ * <ini>
+ * dp_mpdu_retry_threshold_2 - threshold to increment mpdu success with retries
+ * @Min: 0
+ * @Max: 255
+ * @Default: 0
+ *
+ * This ini entry is used to set second threshold to increment the value of
+ * mpdu_success_with_retries
+ *
+ * Usage: Internal
+ *
+ * </ini>
+ */
+#define CFG_DP_MPDU_RETRY_THRESHOLD_2 \
+		CFG_INI_UINT("dp_mpdu_retry_threshold_2", \
+		CFG_DP_MPDU_RETRY_THRESHOLD_MIN, \
+		CFG_DP_MPDU_RETRY_THRESHOLD_MAX, \
+		CFG_DP_MPDU_RETRY_THRESHOLD, \
+		CFG_VALUE_OR_DEFAULT, "DP mpdu retry threshold 2")
+
 #define CFG_DP \
 		CFG(CFG_DP_HTT_PACKET_TYPE) \
 		CFG(CFG_DP_INT_BATCH_THRESHOLD_OTHER) \
@@ -1492,6 +1555,7 @@
 		CFG(CFG_DP_LRO) \
 		CFG(CFG_DP_SG) \
 		CFG(CFG_DP_GRO) \
+		CFG(CFG_DP_TC_INGRESS_PRIO) \
 		CFG(CFG_DP_OL_TX_CSUM) \
 		CFG(CFG_DP_OL_RX_CSUM) \
 		CFG(CFG_DP_RAWMODE) \
@@ -1559,6 +1623,8 @@
 		CFG(CFG_DP_DELAY_MON_REPLENISH) \
 		CFG(CFG_DP_TX_MONITOR_BUF_RING) \
 		CFG(CFG_DP_TX_MONITOR_DST_RING) \
+		CFG(CFG_DP_MPDU_RETRY_THRESHOLD_1) \
+		CFG(CFG_DP_MPDU_RETRY_THRESHOLD_2) \
 		CFG_DP_IPA_TX_RING_CFG \
 		CFG_DP_PPE_CONFIG \
 		CFG_DP_IPA_TX_ALT_RING_CFG \

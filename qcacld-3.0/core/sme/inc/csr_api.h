@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2011-2021 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -792,7 +793,7 @@ typedef void (*sme_get_raom_scan_ch_callback)(
 				void *context);
 
 #if defined(WLAN_LOGGING_SOCK_SVC_ENABLE) && \
-	defined(FEATURE_PKTLOG) && !defined(REMOVE_PKT_LOG)
+	defined(CONNECTIVITY_PKTLOG)
 /**
  * csr_packetdump_timer_stop() - stops packet dump timer
  *
@@ -928,25 +929,6 @@ QDF_STATUS csr_mlme_vdev_disconnect_all_p2p_client_event(uint8_t vdev_id);
  * Return: QDF_STATUS
  */
 QDF_STATUS csr_mlme_vdev_stop_bss(uint8_t vdev_id);
-
-/*
- * csr_mlme_handle_sap_mlo_sta_concurrency() - Handle SAP MLO STA concurrency
- *                                             such as:
- *       1) If MLO STA is present with both links in 5/6 Ghz then SAP comes up
- *          on 2.4 Ghz, then Disable one of the links
- *       2) If MLO STA is present with both links in 5/6 Ghz and SAP, which was
- *          present on 2.4 ghz, stops then renable both the as one of the links
- *          were disabled because of sap on 2.4 ghz.
- *
- * @vdev: vdev mlme object
- * @is_ap_up: bool to represent sap state
- *
- * Return: Void
- */
-#ifdef WLAN_FEATURE_11BE_MLO
-void csr_handle_sap_mlo_sta_concurrency(struct wlan_objmgr_vdev *vdev,
-					bool is_ap_up);
-#endif
 
 /*
  * csr_mlme_get_concurrent_operation_freq() - Callback for MLME module to

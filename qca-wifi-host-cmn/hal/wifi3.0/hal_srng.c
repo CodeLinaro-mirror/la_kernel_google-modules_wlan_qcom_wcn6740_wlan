@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2016-2021 The Linux Foundation. All rights reserved.
- * Copyright (c) 2021 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) 2021-2022 Qualcomm Innovation Center, Inc. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -24,6 +24,8 @@
 #include "qdf_module.h"
 #include "wcss_version.h"
 #include <qdf_tracepoint.h>
+
+struct tcl_data_cmd gtcl_data_symbol __attribute__((used));
 
 #ifdef QCA_WIFI_QCA8074
 void hal_qca6290_attach(struct hal_soc *hal);
@@ -999,10 +1001,13 @@ void hal_delayed_reg_write(struct hal_soc *hal_soc,
 			   uint32_t value)
 {
 	if (hal_is_reg_write_tput_level_high(hal_soc) ||
-	    pld_is_device_awake(hal_soc->qdf_dev->dev)) {
+	    pld_is_device_awake(hal_soc->qdf_dev->dev) ||
+	    (srng->flags & HAL_SRNG_DIRECT_REG_WRITE)) {
 		qdf_atomic_inc(&hal_soc->stats.wstats.direct);
 		srng->wstats.direct++;
 		hal_write_address_32_mb(hal_soc, addr, value, false);
+		hal_verbose_debug("direct reg write: srng 0x%x, addr 0x%pK val %u"
+			, srng->ring_id, addr, value);
 	} else {
 		hal_reg_write_enqueue(hal_soc, srng, addr, value);
 	}

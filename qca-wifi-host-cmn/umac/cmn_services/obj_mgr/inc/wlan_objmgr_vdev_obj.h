@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2016-2021 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2021-2022 Qualcomm Innovation Center, Inc. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -377,6 +378,7 @@ struct wlan_objmgr_vdev_objmgr {
  * @obj_state:      VDEV object state
  * @vdev_lock:      VDEV lock
  * @mlo_dev_ctx:    MLO device context
+ * @twt_work:	    TWT work
  */
 struct wlan_objmgr_vdev {
 	qdf_list_node_t vdev_node;
@@ -389,6 +391,9 @@ struct wlan_objmgr_vdev {
 	qdf_spinlock_t vdev_lock;
 #ifdef WLAN_FEATURE_11BE_MLO
 	struct wlan_mlo_dev_context *mlo_dev_ctx;
+#endif
+#ifdef WLAN_SUPPORT_TWT
+	qdf_work_t twt_work;
 #endif
 };
 
@@ -1394,7 +1399,7 @@ bool wlan_vdev_mlme_is_mlo_vdev(struct wlan_objmgr_vdev *vdev)
 	return wlan_vdev_mlme_feat_ext2_cap_get(vdev, WLAN_VDEV_FEXT2_MLO);
 }
 
-#ifdef WLAN_MLO_MCAST
+#ifdef WLAN_MCAST_MLO
 /**
  * wlan_vdev_mlme_is_mlo_mcast_vdev() - whether it is mlo mcast vdev or not
  * @vdev: VDEV object
